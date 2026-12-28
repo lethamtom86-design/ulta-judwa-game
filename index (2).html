@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21194d">
+<meta name="description" content="Ulta Judwa — ek mazedaar two-twin mirror movement puzzle game. Dono judwa ko unke rang ke ghar tak pahunchao.">
+<title>Ulta Judwa — Puzzle Game</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f1efff;--panel:#fff;--ink:#21194d;--cell:#dcd8fa;--wall:#4b3f8f;--a:#f59e0b;--b:#0d9488;--muted:#625b83;--shadow:0 12px 32px #21194d18}
+@media(prefers-color-scheme:dark){:root{--bg:#17123a;--panel:#211b4b;--ink:#f1efff;--cell:#302866;--wall:#8b7fd6;--muted:#c1badf;--shadow:0 12px 32px #0005}}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at top,#dcd7ff 0,transparent 48%),var(--bg);color:var(--ink);font:600 16px system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));}
+main{width:min(100%,470px);margin:auto}h1{font-size:clamp(30px,8vw,42px);line-height:1.1;margin:5px 0 6px;font-weight:900;letter-spacing:-1px}.tagline{color:var(--muted);margin:0 0 16px;font-size:14px}
+.stats{display:flex;justify-content:center;gap:9px;margin:0 auto 12px}.stat{background:var(--panel);box-shadow:var(--shadow);border-radius:14px;padding:8px 15px;min-width:108px}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.stat strong{font-size:19px}
+.board-wrap{background:var(--panel);padding:10px;border-radius:20px;box-shadow:var(--shadow);width:min(100%,420px);margin:auto}#g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:100%;touch-action:none;user-select:none}.c{aspect-ratio:1;border-radius:9px;background:var(--cell);position:relative;min-width:0}.w{background:var(--wall)}.ha{box-shadow:inset 0 0 0 4px var(--a)}.hb{box-shadow:inset 0 0 0 4px var(--b)}.t{position:absolute;inset:13%;border-radius:50%;display:grid;place-items:center;color:#17123a;font-size:clamp(12px,4vw,19px);font-weight:900}.A{background:var(--a)}.B{background:var(--b)}.both{background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+#message{min-height:26px;margin:12px 0 7px;font-size:14px;color:var(--muted)}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,300px);margin:8px auto}.controls button,.actions button{border:0;border-radius:13px;padding:12px 10px;background:var(--wall);color:white;font:800 17px system-ui;min-height:48px;box-shadow:0 4px 0 #21194d22;cursor:pointer;touch-action:manipulation}.controls button:active,.actions button:active{transform:translateY(2px);box-shadow:none}.controls .empty{visibility:hidden}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}.actions button{font-size:14px;min-height:43px;padding:10px 15px}.actions .secondary{background:var(--panel);color:var(--ink);outline:1px solid var(--cell)}.help{background:var(--panel);box-shadow:var(--shadow);border-radius:16px;padding:12px 15px;margin:16px auto 0;text-align:left;font-size:13px;color:var(--muted);line-height:1.55}.help b{color:var(--ink)}.help p{margin:3px 0}.footer{font-size:11px;color:var(--muted);margin:14px 0 0}
+button:focus-visible{outline:3px solid var(--a);outline-offset:3px}@media(max-height:650px){.tagline{margin-bottom:8px}.help{margin-top:10px;padding:8px 12px}.board-wrap{width:min(100%,min(380px,48svh))}.stats{margin-bottom:8px}}
+.stat{min-width:0;flex:1;padding:8px 4px}.lv{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:0 0 12px}.lv button{border:0;border-radius:8px;padding:0;min-height:34px;background:var(--wall);color:#fff;font:800 13px system-ui}.lv button:disabled{background:var(--cell);color:var(--muted)}.lv .now{outline:3px solid var(--a)}#win{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:20px}#win[hidden]{display:none}#win div{background:var(--panel);border-radius:20px;padding:24px;max-width:340px}#win button{border:0;border-radius:13px;padding:12px 18px;background:var(--wall);color:#fff;font:800 16px system-ui}
+</style>
+</head>
+<body>
+<main>
+<h1>🟠 Ulta Judwa 🟢</h1>
+<p class="tagline">Ek move, do judwa — dono ko ghar pahunchao!</p>
+<div class="stats" aria-live="polite"><div class="stat"><small>Level</small><strong id="level">1</strong></div><div class="stat"><small>Chaalein</small><strong id="moves">0</strong></div><div class="stat"><small>Time</small><strong id="time">0:00</strong></div><div class="stat"><small>Score</small><strong id="score">0</strong></div></div>
+<nav class="lv" id="lv" aria-label="Level chuno"></nav>
+<div class="board-wrap"><div id="g" role="grid" aria-label="6 by 6 puzzle board"></div></div>
+<p id="message" role="status" aria-live="polite">Swipe karo ya neeche diye buttons dabao.</p>
+<div class="controls" aria-label="Movement controls">
+<span class="empty"></span><button data-d="0" aria-label="Upar">↑</button><span class="empty"></span>
+<button data-d="2" aria-label="Baayein">←</button><button data-d="1" aria-label="Neeche">↓</button><button data-d="3" aria-label="Daayein">→</button>
+</div>
+<div class="actions"><button id="u" class="secondary">↶ Wapas</button><button id="r" class="secondary">⟲ Dobara</button><button id="m" class="secondary">🎵 Music on</button><button id="h">💡 Hint</button></div>
+<section class="help"><p><b>Kaise khelein?</b></p><p>• Ek direction mein move karne par dono judwa ek saath chalte hain.</p><p>• Dono ulte left-right direction mein move karte hain.</p><p>• Orange judwa ko orange ghar aur green judwa ko green ghar tak le jao.</p><p>• Deewar se takrane par judwa wahi ruk jaata hai. Zarurat pade to Wapas dabao.</p></section>
+<p class="footer">Ulta Judwa • Game progress isi device par save hoti hai.</p>
+</main>
+<div id="win" hidden role="dialog" aria-modal="true" aria-labelledby="wt"><div><h2 id="wt">🎉 Congratulations!</h2><p>Aapne saare 20 level poore kar liye!</p><p id="final"></p><button id="again">Phir se khelo</button></div></div>
+<script>
+'use strict';
+const N=6,D=[[-1,0],[1,0],[0,-1],[0,1]],$=id=>document.getElementById(id);
+let level=1,walls=new Set(),pos=[0,1],start=[0,1],goal=[2,3],hist=[],seed=1,won=false,levelTimer=null,unlocked=1,secs=0,running=false,hints=0,best=[];
+try{const saved=Number(localStorage.getItem('ultaJudwaLevel'));if(Number.isInteger(saved)&&saved>0)level=unlocked=Math.min(saved,20);const b=JSON.parse(localStorage.getItem('ultaJudwaScores'));if(Array.isArray(b))best=b;}catch(e){}
+const total=()=>best.reduce((a,b)=>a+(b||0),0),clock=()=>Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+function save(){try{localStorage.setItem('ultaJudwaLevel',String(unlocked));localStorage.setItem('ultaJudwaScores',JSON.stringify(best))}catch(e){}}
+const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+function step(p,dx,dy){const x=p%N+dx,y=Math.floor(p/N)+dy,q=y*N+x;return x<0||y<0||x>=N||y>=N||walls.has(q)?p:q}
+function move(state,d){return[step(state[0],D[d][0],D[d][1]),step(state[1],-D[d][0],D[d][1])]}
+function bfs(from){const list=[{s:from,n:0,f:-1}],seen=new Set([from.join(',')]);for(let i=0;i<list.length;i++){const c=list[i];for(let d=0;d<4;d++){const s=move(c.s,d),key=s.join(',');if(!seen.has(key)){seen.add(key);list.push({s,n:c.n+1,f:c.f<0?d:c.f})}}}return list}
+function make(){clearTimeout(levelTimer);seed=level*7919+13;const need=3+Math.floor((level-1)*0.6);let best=null;
+ for(let t=0;t<800;t++){const candidateWalls=new Set(),k=4+Math.floor(level/4);while(candidateWalls.size<k)candidateWalls.add(Math.floor(rnd()*36));walls=candidateWalls;
+  const free=()=>{let p;do{p=Math.floor(rnd()*36)}while(walls.has(p));return p};const from=[free(),free()];if(from[0]===from[1])continue;
+  const options=bfs(from).filter(c=>c.n>0&&c.n<=need&&c.s[0]!==c.s[1]&&c.s[0]!==from[0]&&c.s[1]!==from[1]);const c=options[options.length-1];if(c&&(!best||c.n>best.n))best={n:c.n,walls:new Set(candidateWalls),from,to:c.s};if(best&&best.n>=need)break;
+ }
+ if(!best){walls=new Set([7,10,19,28]);start=[0,35];goal=[5,30]}else{walls=best.walls;start=best.from;goal=best.to}reset();$('message').textContent='Swipe karo. Dono ko apne rang ke ghar pahunchao.'}
+function reset(){clearTimeout(levelTimer);pos=[...start];hist=[];won=false;secs=0;running=false;hints=0;draw()}
+function draw(){ $('level').textContent=level+'/20';$('time').textContent=clock();$('score').textContent=total();$('lv').innerHTML=Array.from({length:20},(_,i)=>`<button data-l="${i+1}" class="${i+1===level?'now':''}" ${i+1>unlocked?'disabled':''} aria-label="Level ${i+1}${i+1>unlocked?' locked':''}">${i+1}</button>`).join('');$('moves').textContent=hist.length;$('g').innerHTML=Array.from({length:36},(_,i)=>{const a=pos[0]===i,b=pos[1]===i;return `<div class="c ${walls.has(i)?'w':''} ${goal[0]===i?'ha':''} ${goal[1]===i?'hb':''}" role="gridcell" aria-label="${walls.has(i)?'Deewar':goal[0]===i?'Orange ghar':goal[1]===i?'Green ghar':'Khali jagah'}">${a||b?`<div class="t ${a&&b?'both':a?'A':'B'}" aria-label="${a&&b?'Dono judwa':a?'Orange judwa':'Green judwa'}">••</div>`:''}</div>`}).join('')}
+function go(d){if(won)return;const s=move(pos,d);if(s.join(',')===pos.join(','))return;hist.push([...pos]);pos=s;running=true;
+ if(s.join(',')!==goal.join(',')){$('message').textContent='';draw();return}
+ won=true;running=false;const par=bfs(start).find(c=>c.s.join(',')===goal.join(',')).n,pts=Math.max(100,1000-(hist.length-par)*30-secs*2-hints*100);best[level-1]=Math.max(best[level-1]||0,pts);unlocked=Math.max(unlocked,Math.min(level+1,20));save();draw();
+ $('message').textContent='Shabaash! +'+pts+' points 🎉';
+ if(level<20)levelTimer=setTimeout(()=>{level++;make()},1300);else{$('final').textContent='Total score: '+total();$('win').hidden=false;$('again').focus()}}
+setInterval(()=>{if(running&&!document.hidden){secs++;$('time').textContent=clock()}},1000);
+$('lv').addEventListener('click',e=>{const l=Number(e.target.dataset.l);if(l&&l<=unlocked){level=l;make()}});
+$('again').addEventListener('click',()=>{$('win').hidden=true;level=1;make()});
+document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.d))));
+$('u').addEventListener('click',()=>{if(!won&&hist.length){pos=hist.pop();draw();$('message').textContent='Ek chaal wapas.'}});
+$('r').addEventListener('click',()=>{if(!won){reset();$('message').textContent='Level dobara shuru hua.'}});
+$('h').addEventListener('click',()=>{if(won)return;hints++;const c=bfs(pos).find(c=>c.s.join(',')===goal.join(','));$('message').textContent=c?'Hint: '+['upar','neeche','baayein','daayein'][c.f]+' chalo.':'Raasta nahi mil raha — Wapas dabakar pichhli chaal dekho.'});
+window.addEventListener('keydown',e=>{const d={'ArrowUp':0,'ArrowDown':1,'ArrowLeft':2,'ArrowRight':3}[e.key];if(d!==undefined){e.preventDefault();go(d)}});
+let sx=0,sy=0;$('g').addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;$('g').setPointerCapture(e.pointerId)});$('g').addEventListener('pointerup',e=>{const x=e.clientX-sx,y=e.clientY-sy;if(Math.max(Math.abs(x),Math.abs(y))>22)go(Math.abs(x)>Math.abs(y)?(x<0?2:3):(y<0?0:1))});
+let ac=null,note=0,musicOn=true;
+try{musicOn=localStorage.getItem('ultaJudwaMusic')!=='off'}catch(e){}
+const tune=[262,330,392,440,392,330,294,0,220,262,330,392,330,294,262,0];
+function tone(f,type,vol,len){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)}
+function startMusic(){if(!musicOn||document.hidden)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ac)ac=new A();if(ac.state!=='running')ac.resume()}
+setInterval(()=>{if(!ac||!musicOn||document.hidden||ac.state!=='running')return;const i=note++%tune.length;if(tune[i])tone(tune[i],'triangle',.06,.5);if(i%4===0)tone([131,147,110,131][i/4],'sine',.07,1.4)},360);
+const label=()=>$('m').textContent=musicOn?'🎵 Music on':'🔇 Music off';
+$('m').addEventListener('click',()=>{musicOn=!musicOn;try{localStorage.setItem('ultaJudwaMusic',musicOn?'on':'off')}catch(e){}label();if(musicOn)startMusic();else if(ac)ac.suspend()});
+['pointerup','click','keydown'].forEach(t=>window.addEventListener(t,startMusic));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else startMusic()});
+label();make();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
